@@ -6,11 +6,11 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
-API_KEY = '5A4VJULQO65FL9T0'
+API_KEY = '5A4VJULQO65FL9T0'  #API kulcs
 
 def get_data(symbol: str) -> pd.DataFrame:
-    """Alpha Vantage intraday adat lekérése és DataFrame-é alakítása."""
-    url = 'https://www.alphavantage.co/query'
+   
+    url = 'https://www.alphavantage.co/query'   #Alpha Vantage intraday adat lekérése és DataFrame-é alakítása.
     params = {
         'function': 'TIME_SERIES_INTRADAY',
         'symbol': symbol,
@@ -28,8 +28,7 @@ def get_data(symbol: str) -> pd.DataFrame:
 
     key = 'Time Series (1min)'
     if key not in data:
-        # gyakori: API limit, hibás szimbólum stb.
-        raise ValueError(f"API hiba vagy limit. Válasz: {data}")
+        raise ValueError(f"API hiba vagy limit. {data}")
 
     ts = data[key]
 
@@ -49,14 +48,14 @@ def get_data(symbol: str) -> pd.DataFrame:
     df = df.sort_values('Date')
     df.set_index('Date', inplace=True)
 
-    # utolsó 60 gyertya
+    #utolsó 60 gyertya
     df = df.tail(60)
     return df
 
 def show_chart():
     symbol = entry_symbol.get().strip().upper()
     if not symbol:
-        messagebox.showwarning("Hiba", "Kérlek, add meg a részvény szimbólumát (pl. META, TSLA).")
+        messagebox.showwarning("Hiba, Kérlek add meg a részvény szimbólumát (pl. META, TSLA).")
         return
 
     try:
@@ -65,12 +64,11 @@ def show_chart():
         messagebox.showerror("Hiba", f"Nem sikerült lekérni az adatokat:\n{e}")
         return
 
-    # új ablak a grafikonhoz
+    #új ablak a grafikonhoz
     chart_win = tk.Toplevel(root)
     chart_win.title(f"{symbol} perces árfolyam")
 
-    # mplfinance ábra létrehozása objektumként,
-    # nem savefig, hanem visszakapjuk a Figure-t
+    #mplfinance ábra létrehozása objektumként
     fig, _ = mpf.plot(
         df,
         type='candle',
@@ -80,15 +78,15 @@ def show_chart():
         volume=True,
         mav=(5, 20),
         figsize=(10, 6),
-        returnfig=True  # EZ KELL, hogy Figure-t kapjunk vissza
+        returnfig=True  
     )
 
     canvas = FigureCanvasTkAgg(fig, master=chart_win)
     canvas.draw()
     canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
 
-# ---------------- GUI ----------------
 
+#GUI felület
 root = tk.Tk()
 root.title("Részvény árfolyam grafikon")
 root.geometry("400x150")
@@ -101,7 +99,7 @@ label.pack(anchor="w")
 
 entry_symbol = ttk.Entry(frame)
 entry_symbol.pack(fill=tk.X, pady=5)
-entry_symbol.insert(0, "META")  # alapértelmezett példa
+entry_symbol.insert(0, "META")  #alapértelmezett példa
 
 btn = ttk.Button(frame, text="Grafikon rajzolása", command=show_chart)
 btn.pack(pady=10)
