@@ -1,18 +1,18 @@
-import requests
-import pandas as pd
-import mplfinance as mpf
-from datetime import datetime
-import tkinter as tk
+import requests    #HTTP-kérések küldése az Alpha Vantage API felé és a JSON-válasz letöltése.
+import pandas as pd   #az idősoros tőzsdei adatok tárolása, rendezése, átalakítása DataFrame formában.
+import mplfinance as mpf   #speciális grafikonrajzoló könyvtár tőzsdei (OHLC/gyertya) ábrákhoz, volume panellel és mozgóátlagokkal.
+from datetime import datetime  #az API-tól kapott időbélyegek ("YYYY-MM-DD HH:MM:SS") átalakítása Python datetime objektumokká.
+import tkinter as tk   #a grafikus felület megvalósítása
 from tkinter import ttk, messagebox
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg   #mplfinance által létrehozott ábrák beágyazása Tkinter-ablakba.
 
-API_KEY = '5A4VJULQO65FL9T0'  #API kulcs
+API_KEY = '5A4VJULQO65FL9T0'  #API kulcs, Alpha Vantage API
 
-def get_data(symbol: str) -> pd.DataFrame:
+def get_data(symbol: str) -> pd.DataFrame:  #az adatlekérő és feldolgozó függvény, bemenet egy részvényszimbólum (pl. “META”).
    
-    url = 'https://www.alphavantage.co/query'   #Alpha Vantage intraday adat lekérése és DataFrame-é alakítása.
+    url = 'https://www.alphavantage.co/query'   #Alpha Vantage intraday adat lekérése és DataFrammé alakítása.
     params = {
-        'function': 'TIME_SERIES_INTRADAY',
+        'function': 'TIME_SERIES_INTRADAY',       #TIME_SERIES_INTRADAY, 1 perces (interval=1min)
         'symbol': symbol,
         'apikey': API_KEY,
         'datatype': 'json',
@@ -20,11 +20,11 @@ def get_data(symbol: str) -> pd.DataFrame:
         'outputsize': 'compact',
     }
 
-    resp = requests.get(url, params=params)
+    resp = requests.get(url, params=params)        #requests.get() hívással elküldi a kérést, JSON-ként beolvassa a választ.
     data = resp.json()
 
     if resp.status_code != 200:
-        raise Exception("HTTP request hiba")
+        raise Exception("HTTP request hiba")        #ha nem 200‑as a státuszkód, “HTTP request hiba”;
 
     key = 'Time Series (1min)'
     if key not in data:
@@ -43,6 +43,7 @@ def get_data(symbol: str) -> pd.DataFrame:
             'Close': float(v['4. close']),
             'Volume': int(v['5. volume']),
         })
+        print(v, end='\n\n')
 
     df = pd.DataFrame(rows)
     df = df.sort_values('Date')
@@ -85,23 +86,28 @@ def show_chart():
     canvas.draw()
     canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
 
+if __name__ == "__main__":
+    try:
+        #GUI felület
+        root = tk.Tk()
+        root.title("Részvény árfolyam grafikon")
+        root.geometry("400x150")
 
-#GUI felület
-root = tk.Tk()
-root.title("Részvény árfolyam grafikon")
-root.geometry("400x150")
+        frame = ttk.Frame(root, padding=10)
+        frame.pack(fill=tk.BOTH, expand=True)
 
-frame = ttk.Frame(root, padding=10)
-frame.pack(fill=tk.BOTH, expand=True)
+        label = ttk.Label(frame, text="Részvény szimbólum (pl. META, TSLA, AAPL):")
+        label.pack(anchor="w")
 
-label = ttk.Label(frame, text="Részvény szimbólum (pl. META, TSLA, AAPL):")
-label.pack(anchor="w")
+        entry_symbol = ttk.Entry(frame)
+        entry_symbol.pack(fill=tk.X, pady=5)
+        entry_symbol.insert(0, "META")  #alapértelmezett példa
 
-entry_symbol = ttk.Entry(frame)
-entry_symbol.pack(fill=tk.X, pady=5)
-entry_symbol.insert(0, "META")  #alapértelmezett példa
+        btn = ttk.Button(frame, text="Grafikon rajzolása", command=show_chart)
+        btn.pack(pady=10)
 
-btn = ttk.Button(frame, text="Grafikon rajzolása", command=show_chart)
-btn.pack(pady=10)
-
-root.mainloop()
+        root.mainloop()
+    except KeyboardInterrupt:
+        print("Bezárás...")
+    except:
+        print("Hiba tötént..")
